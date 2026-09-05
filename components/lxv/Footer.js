@@ -52,6 +52,9 @@ const Footer = () => (
         <p>© {new Date().getFullYear()} {SITE.name}. {SITE.address.country}.</p>
         <p className="uppercase tracking-[0.2em]">Precision over noise. Credibility over exaggeration.</p>
       </div>
+      <p className="mt-6 text-center text-[10px] uppercase tracking-[0.24em] text-lxv-muted/70" data-testid="powered-by">
+        Powered by <span className="text-lxv-champagne">Blueether</span>
+      </p>
     </div>
   </footer>
 )
