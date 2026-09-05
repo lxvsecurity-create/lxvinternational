@@ -13,7 +13,7 @@ Premium-Corporate-Website (Deutsch) für ein Schweizer Security-Management-Unter
 - **Assets**: Kunden-Bilder in /public/images (Founder, Team, Jet, Limousine, Lobby, Wappen-Logo); Unsplash für Architektur/Zürich.
 
 ## Entscheidungen des Kunden
-- Bärtiger Herr = Founder-Foto. Löwenwappen = Logo, klein/subtil. Formulare -> DB + Admin-Inbox (kein E-Mail). Firmenangaben = Platzhalter (siehe LAUNCH_CHECKLIST.txt).
+- Founder-Foto = zweites Upload (Portrait vor schwarzem Hintergrund, Brille, Anzug) → /public/images/founder-1.jpg & founder-2.jpg (ersetzt ursprüngliches Foto). Löwenwappen = Logo, klein/subtil. Formulare -> DB + Admin-Inbox (kein E-Mail). Firmenangaben = Platzhalter (siehe LAUNCH_CHECKLIST.txt).
 
 ## Backlog / Ideen
 - E-Mail-Benachrichtigungen (Resend), Spam-Schutz, mehrsprachig (EN/FR), Cookie-freies Analytics.
