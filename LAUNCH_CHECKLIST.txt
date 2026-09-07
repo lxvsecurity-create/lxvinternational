@@ -3,19 +3,18 @@ LXV INTERNATIONAL SECURITY MANAGEMENT - LAUNCH CHECKLIST
 Alles, was vor der Veroeffentlichung der Website ersetzt / geprueft werden muss.
 
 
-1. PLATZHALTER FUER FIRMENANGABEN  (Datei: /app/lib/site.js -> SITE)
+1. FIRMENANGABEN  (Datei: /app/lib/site.js -> SITE)
 -------------------------------------------------------------------
-[ ] legalName   -> exakte Firma inkl. Rechtsform (z. B. "LXV International Security Management GmbH")
-[ ] address.street, address.zip, address.city  -> Geschaeftsadresse
-[ ] phone       -> Telefonnummer (Format +41 ...)
-[ ] email       -> offizielle E-Mail (z. B. kontakt@lxv-security.ch)
-[ ] uid         -> Schweizer UID (CHE-xxx.xxx.xxx) bzw. Zeile entfernen, falls noch nicht vorhanden
-[ ] responsible -> vertretungsberechtigte Person (aktuell: Luis Alberto Calderin de Flores)
+[x] Standort:  Zuerich, Schweiz / Zurich, Switzerland   (eingetragen)
+[x] Telefon:   +41 76 392 11 89  (klickbar: tel:+41763921189)  (eingetragen)
+[x] E-Mail:    info@lxvinternational.com  (klickbar)  (eingetragen)
+[ ] legalName -> Rechtsform ergaenzen, sobald bekannt (z. B. "... GmbH")  [INFORMATION PENDING]
+[ ] Strassenadresse / PLZ fuer Impressum ergaenzen, sobald bekannt       [INFORMATION PENDING]
+    (bewusst NICHT als Platzhalter angezeigt; Impressum zeigt aktuell nur "Zuerich, Schweiz")
+[ ] UID (CHE-...) ergaenzen, sobald vorhanden                              [INFORMATION PENDING]
 
-   Diese Werte erscheinen automatisch auf: /kontakt, /impressum, /datenschutz, Footer.
-   Die Hinweiszeile "Angaben in eckigen Klammern sind Platzhalter" auf /impressum
-   und /datenschutz danach entfernen (Dateien: app/impressum/page.js, app/datenschutz/page.js).
-
+   Kontaktformular: statisch (Gmail Compose + mailto), kein Backend, keine Speicherung.
+   Empfaenger ist fest info@lxvinternational.com (Datei: /app/lib/site.js -> SITE.email).
 
 2. DOMAIN & UMGEBUNGSVARIABLEN  (Datei: /app/.env)
 --------------------------------------------------
@@ -57,13 +56,12 @@ Alles, was vor der Veroeffentlichung der Website ersetzt / geprueft werden muss.
 6. FORMULARE & BETRIEB
 ----------------------
 [ ] Admin-Eingangskorb testen: /admin -> Zugangsschluessel = ADMIN_KEY
-    (Anfragen + Bewerbungen einsehen, Status setzen, CV/Zertifikate herunterladen)
-[ ] Optional: E-Mail-Benachrichtigung bei neuen Anfragen aktivieren (Resend/SendGrid API-Key erforderlich)
+    (Bewerbungen einsehen, Status setzen, CV/Zertifikate herunterladen; Kontaktanfragen kommen per E-Mail)
 [ ] Optional: Spam-Schutz (z. B. Cloudflare Turnstile) fuer die Formulare
 
 
 7. NACH DEM GO-LIVE
 -------------------
-[ ] Google Search Console: Sitemap eintragen (https://DOMAIN/sitemap.xml)
+[ ] Google Search Console: Sitemap eintragen (https://DOMAIN/sitemap.xml) - enthaelt DE + EN mit hreflang
 [ ] Google Business Profile anlegen (Sicherheitsdienst Schweiz)
 [ ] Lighthouse / PageSpeed pruefen

@@ -1,0 +1,65 @@
+ ⚠ Linting is disabled.
+   ▲ Next.js 15.5.18
+   - Environments: .env
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 3.9s
+   Checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/40) ...
+   Generating static pages (10/40) 
+   Generating static pages (20/40) 
+   Generating static pages (30/40) 
+ ✓ Generating static pages (40/40)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                      Size  First Load JS
+┌ ○ /                                         1.56 kB         124 kB
+├ ○ /_not-found                                 133 B         103 kB
+├ ○ /academy                                    566 B         112 kB
+├ ○ /admin                                    3.85 kB         106 kB
+├ ƒ /api/[[...path]]                            133 B         103 kB
+├ ○ /branchen                                   566 B         112 kB
+├ ○ /datenschutz                                544 B         108 kB
+├ ○ /dienstleistungen                           561 B         111 kB
+├ ● /dienstleistungen/[slug]                    561 B         111 kB
+├   ├ /dienstleistungen/executive-protection
+├   ├ /dienstleistungen/objektschutz
+├   ├ /dienstleistungen/event-security
+├   └ [+3 more paths]
+├ ○ /en                                       1.56 kB         124 kB
+├ ○ /en/academy                                 566 B         112 kB
+├ ○ /en/careers                                 128 B         123 kB
+├ ○ /en/company                                 561 B         111 kB
+├ ○ /en/contact                                 128 B         124 kB
+├ ○ /en/founder                                 566 B         112 kB
+├ ○ /en/imprint                                 544 B         108 kB
+├ ○ /en/industries                              566 B         112 kB
+├ ○ /en/privacy                                 544 B         108 kB
+├ ○ /en/services                                561 B         111 kB
+├ ● /en/services/[slug]                         561 B         111 kB
+├   ├ /en/services/executive-protection
+├   ├ /en/services/property-security
+├   ├ /en/services/event-security
+├   └ [+3 more paths]
+├ ○ /en/technology                              566 B         112 kB
+├ ○ /founder                                    566 B         112 kB
+├ ○ /impressum                                  544 B         108 kB
+├ ○ /karriere                                   128 B         123 kB
+├ ○ /kontakt                                    128 B         124 kB
+├ ○ /robots.txt                                 133 B         103 kB
+├ ○ /sitemap.xml                                133 B         103 kB
+├ ○ /technologie                                566 B         112 kB
+└ ○ /unternehmen                                561 B         111 kB
++ First Load JS shared by all                  102 kB
+  ├ chunks/255-4f84124391a7dac4.js            46.2 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js       54.2 kB
+  └ other shared chunks (total)               1.92 kB
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
+BUILD_EXIT=0

@@ -2,6 +2,7 @@ import './globals.css'
 import { Providers } from './providers'
 import Navbar from '@/components/lxv/Navbar'
 import Footer from '@/components/lxv/Footer'
+import LangHtml from '@/components/lxv/LangHtml'
 import { SITE } from '@/lib/site'
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'
@@ -19,7 +20,7 @@ export const metadata = {
     locale: 'de_CH',
     siteName: SITE.name,
     title: 'LXV International Security Management',
-    description: 'Integrierte Sicherheit. Operative Kontrolle. Schweizer Qualitätsanspruch.',
+    description: SITE.claim.de,
     images: [{ url: '/images/team-lobby.jpg', width: 1200, height: 630, alt: 'LXV International Security Management' }],
   },
   twitter: { card: 'summary_large_image' },
@@ -36,9 +37,11 @@ const orgJsonLd = {
   alternateName: 'LXV',
   url: baseUrl,
   logo: `${baseUrl}/images/logo-crest.png`,
-  slogan: SITE.claim,
-  founder: { '@type': 'Person', name: 'Luis Alberto Calderin de Flores', jobTitle: 'Founder & Strategic CEO' },
-  address: { '@type': 'PostalAddress', addressCountry: 'CH' },
+  slogan: SITE.claim.de,
+  email: SITE.email,
+  telephone: SITE.phoneTel,
+  founder: { '@type': 'Person', name: SITE.responsible, jobTitle: 'Founder & Strategic CEO' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Zürich', addressCountry: 'CH' },
   areaServed: { '@type': 'Country', name: 'Switzerland' },
   knowsAbout: ['Executive Protection', 'Objektschutz', 'Event Security', 'Secure Mobility', 'Sicherheitsberatung', 'Operational Security Management'],
 }
@@ -51,8 +54,8 @@ export default function RootLayout({ children }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
       </head>
       <body>
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-lxv-gold focus:px-4 focus:py-2 focus:text-lxv-black">Zum Inhalt springen</a>
         <Providers>
+          <LangHtml />
           <Navbar />
           <main id="main">{children}</main>
           <Footer />

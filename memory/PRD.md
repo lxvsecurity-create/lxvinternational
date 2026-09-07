@@ -17,3 +17,10 @@ Premium-Corporate-Website (Deutsch) für ein Schweizer Security-Management-Unter
 
 ## Backlog / Ideen
 - E-Mail-Benachrichtigungen (Resend), Spam-Schutz, mehrsprachig (EN/FR), Cookie-freies Analytics.
+
+## Update: Kontakt + DE/EN (Sept 2026)
+- Reale Kontaktdaten: Zürich, Schweiz · +41 76 392 11 89 (tel:+41763921189) · info@lxvinternational.com. Keine Strasse/PLZ/UID (nicht erfunden).
+- Kontaktformular STATISCH: Client-side Gmail-Compose (view=cm&fs=1, to/su/body, encodeURIComponent, _blank noopener) + mailto-Fallback. Keine Speicherung, kein Backend. Status-Text "E-Mail wurde vorbereitet" (kein "gesendet").
+- Bilingual: DE = Root-Pfade, EN = /en/* mit englischen Slugs (lib/i18n.js: ROUTES, SERVICE_SLUGS, switchLangPath). Sprachschalter DE | EN in Navbar (Desktop + Mobile), erhält aktuelle Seite. hreflang/canonical via lib/seo.js buildMetadata; Sitemap DE+EN.
+- Architektur: components/pages/* = geteilte Seitenkomponenten mit lang-Prop; app/*/page.js (DE) und app/en/*/page.js (EN) sind dünne Wrapper. Inhalte in lib/content.js (DE+EN).
+- Karriere-Formular weiterhin Backend (/api/careers) + Admin. /api/contact bleibt vorhanden, wird vom Frontend nicht mehr genutzt.
