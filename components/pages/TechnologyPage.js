@@ -2,7 +2,7 @@ import PageHeader from '@/components/lxv/PageHeader'
 import SectionHeader from '@/components/lxv/SectionHeader'
 import TechnologyDashboard from '@/components/lxv/TechnologyDashboard'
 
-import CTASection from '@/components/lxv/CTASection' import LxvAppServices from '@/components/lxv/LxvAppServices'
+import CTASection from '@/components/lxv/CTASection'; import LxvAppServices from '@/components/lxv/LxvAppServices'
 import Reveal from '@/components/lxv/Reveal'
 import { IMAGES } from '@/lib/site'
 import { getContent } from '@/lib/content'
