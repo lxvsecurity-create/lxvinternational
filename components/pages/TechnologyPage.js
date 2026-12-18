@@ -1,6 +1,7 @@
 import PageHeader from '@/components/lxv/PageHeader'
 import SectionHeader from '@/components/lxv/SectionHeader'
 import TechnologyDashboard from '@/components/lxv/TechnologyDashboard'
+
 import CTASection from '@/components/lxv/CTASection'
 import Reveal from '@/components/lxv/Reveal'
 import { IMAGES } from '@/lib/site'
@@ -74,7 +75,7 @@ const TechnologyPage = ({ lang = 'de' }) => {
           <span className="h-1.5 w-1.5 rounded-full bg-lxv-gold animate-pulse-soft" aria-hidden="true" />
           <span className="text-[10px] font-medium uppercase tracking-[0.26em] text-lxv-gold">{t.badge}</span>
         </Reveal>
-        <Reveal><TechnologyDashboard lang={lang} /></Reveal>
+        <Reveal><TechnologyDashboard lang={lang} /></Reveal><Reveal delay={80} className="mt-10"><GlobalTechnologyMap lang={lang} /></Reveal>
         <Reveal delay={100} className="mt-6 max-w-3xl">
           <p className="text-sm leading-relaxed text-lxv-muted"><strong className="font-medium text-lxv-text">{t.noteTitle}</strong> {t.note}</p>
         </Reveal>
@@ -119,3 +120,4 @@ const TechnologyPage = ({ lang = 'de' }) => {
 }
 
 export default TechnologyPage
+import GlobalTechnologyMap from '@/components/lxv/GlobalTechnologyMap'
