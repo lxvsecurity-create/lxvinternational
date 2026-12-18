@@ -6,7 +6,7 @@ import { ui, href } from '@/lib/i18n'
 import Reveal from './Reveal'
 
 const T = {
-  de: { eyebrow: 'Kontakt', title: ['Sicherheit beginnt', 'mit einem klaren Plan.'], body: 'Sprechen Sie mit uns über Ihre Anforderungen. LXV entwickelt Sicherheitslösungen passend zu Risiko, Umgebung und operativem Bedarf.' },
+  de: { eyebrow: 'Kontakt', title: ['Sicherheit beginnt', 'mit einem klaren Plan.'], body: 'Sprechen Sie mit uns über Ihre Anforderungen. LXV entwickelt Sicherheitslösungen passend zu Risiko, Umgebung und operativen Bedarf.' },
   en: { eyebrow: 'Contact', title: ['Security begins', 'with a clear plan.'], body: 'Talk to us about your requirements. LXV develops security solutions tailored to risk, environment and operational needs.' },
 }
 
@@ -40,7 +40,17 @@ const CTASection = ({ lang = 'de', title, body, primary, secondary, image }) => 
                 : <Link href={s.href} className="btn-outline" data-testid="cta-secondary">{s.label}</Link>)}
             </div>
           </div>
-        </Reveal><div className="mt-16 flex flex-col items-center gap-8 border border-[#ffe600]/45 bg-black/70 p-7 text-center shadow-[0_0_44px_rgba(255,230,0,0.16)] md:flex-row md:p-9 md:text-left"><a href="https://muse.ai/s/lxv-demo-app-bg70xyxfdxfxaxmxr/IrYFpHVl85J2JJxDog-7LKxmyqcJ86gKhZ3BVrYiLmI" target="_blank" rel="noreferrer" aria-label="LXV App öffnen" className="shrink-0 bg-[#ffe600] p-3 shadow-[0_0_34px_rgba(255,230,0,0.45)]"><img src="https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=10&color=000000&bgcolor=ffe600&data=https%3A%2F%2Fmuse.ai%2Fs%2Flxv-demo-app-bg70xyxfdxfxaxmxr%2FIrYFpHVl85J2JJxDog-7LKxmyqcJ86gKhZ3BVrYiLmI" alt="QR-Code LXV App Download" width="220" height="220" className="h-[220px] w-[220px]" /></a><div className="max-w-2xl"><p className="text-[10px] font-bold uppercase tracking-[0.34em] text-[#ffe600]">LXV App connected · Download</p><h3 className="mt-3 text-3xl font-semibold text-white md:text-4xl">{lang === 'de' ? 'App scannen. Wir kontaktieren Sie.' : 'Scan the app. We will contact you.'}</h3><p className="mt-3 leading-relaxed text-white/70">{lang === 'de' ? 'Vertrauliche Anfragen, Flüge, Empty Legs, Catering, Security, Hotels, Events, Gym, Partnerschaft und Karriere – wir verbinden alles in der LXV App.' : 'Confidential requests, flights, empty legs, catering, security, hotels, events, gym, partnership and careers – we connect everything in the LXV App.'}</p><div className="mt-6 flex flex-wrap justify-center gap-3 md:justify-start"><a href="https://muse.ai/s/lxv-demo-app-bg70xyxfdxfxaxmxr/IrYFpHVl85J2JJxDog-7LKxmyqcJ86gKhZ3BVrYiLmI" target="_blank" rel="noreferrer" className="bg-[#ffe600] px-7 py-3.5 font-black text-black shadow-[0_0_28px_rgba(255,230,0,0.45)] hover:bg-white">{lang === 'de' ? 'App Download / öffnen' : 'Download / open app'} ↗</a></div><a href="https://muse.ai/s/lxv-demo-app-bg70xyxfdxfxaxmxr/IrYFpHVl85J2JJxDog-7LKxmyqcJ86gKhZ3BVrYiLmI" target="_blank" rel="noreferrer" className="mt-4 block break-all text-xs text-[#ffe873] underline decoration-[#ffe600]/50 underline-offset-4 hover:text-white">https://muse.ai/s/lxv-demo-app-bg70xyxfdxfxaxmxr/IrYFpHVl85J2JJxDog-7LKxmyqcJ86gKhZ3BVrYiLmI</a></div></div>
+        </Reveal>
+        <div className="mx-auto mt-12 flex max-w-md flex-col items-center gap-4 border border-[#ffe600]/45 bg-black/70 p-6 text-center shadow-[0_0_44px_rgba(255,230,0,0.16)]">
+          <a href="https://app.lxvinternational.com" target="_blank" rel="noreferrer" aria-label="LXV App öffnen" className="shrink-0 bg-[#ffe600] p-2 shadow-[0_0_34px_rgba(255,230,0,0.45)]"><img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&color=000000&bgcolor=ffe600&data=https%3A%2F%2Fapp.lxvinternational.com" alt="QR-Code LXV App Download" width="140" height="140" className="h-[140px] w-[140px]" /></a>
+          <a href="https://app.lxvinternational.com" target="_blank" rel="noreferrer" className="text-sm font-semibold tracking-wide text-[#ffe600] underline-offset-4 hover:underline">app.lxvinternational.com</a>
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.34em] text-[#ffe600]">LXV App connected · Download</p>
+            <h3 className="mt-3 text-2xl font-semibold text-white md:text-3xl">{lang === 'de' ? 'App scannen. Wir kontaktieren Sie.' : 'Scan the app. We will contact you.'}</h3>
+            <p className="mt-3 text-sm leading-relaxed text-white/70">{lang === 'de' ? 'Vertrauliche Anfragen, Flüge, Empty Legs, Catering, Security, Hotels, Events, Gym, Partnerschaft und Karriere – wir verbinden alles in der LXV App.' : 'Confidential requests, flights, empty legs, catering, security, hotels, events, gym, partnership and careers – we connect everything in the LXV App.'}</p>
+            <div className="mt-5 flex justify-center"><a href="https://app.lxvinternational.com" target="_blank" rel="noreferrer" className="btn-gold">App Download / öffnen</a></div>
+          </div>
+        </div>
       </div>
     </section>
   )
