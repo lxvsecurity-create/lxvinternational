@@ -1,6 +1,6 @@
 const hubs = [
   { name: 'Zürich', x: 523, y: 124, main: true },
-  { name: 'London', x: 500, y: 111 },
+  { name: 'London', x: 486, y: 102 },
   { name: 'New York', x: 294, y: 142 },
   { name: 'Los Angeles', x: 172, y: 162 },
   { name: 'São Paulo', x: 371, y: 328 },
