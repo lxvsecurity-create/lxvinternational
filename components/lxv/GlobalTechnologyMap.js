@@ -1,85 +1,124 @@
 'use client'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 const places = [
-  { name: 'Zürich', lat: 47.38, lon: 8.54, dx: 12, dy: -10 },
-  { name: 'Genf', lat: 46.2, lon: 6.14, dx: -42, dy: 18 },
-  { name: 'London', lat: 51.51, lon: -0.13, dx: -58, dy: -12 },
-  { name: 'Paris', lat: 48.86, lon: 2.35, dx: -44, dy: 22 },
-  { name: 'Frankfurt', lat: 50.11, lon: 8.68, dx: 12, dy: -22 },
-  { name: 'Wien', lat: 48.21, lon: 16.37, dx: 12, dy: 16 },
-  { name: 'Madrid', lat: 40.42, lon: -3.7, dx: -50, dy: 18 },
-  { name: 'Istanbul', lat: 41.01, lon: 28.98, dx: 12, dy: -10 },
-  { name: 'New York', lat: 40.71, lon: -74.01, dx: 12, dy: -10 },
-  { name: 'Miami', lat: 25.76, lon: -80.19, dx: 12, dy: 16 },
-  { name: 'Los Angeles', lat: 34.05, lon: -118.24, dx: 12, dy: -10 },
-  { name: 'Toronto', lat: 43.65, lon: -79.38, dx: -58, dy: -14 },
-  { name: 'São Paulo', lat: -23.55, lon: -46.63, dx: 12, dy: -10 },
-  { name: 'Johannesburg', lat: -26.2, lon: 28.05, dx: 12, dy: 18 },
-  { name: 'Dubai', lat: 25.2, lon: 55.27, dx: 12, dy: -10 },
-  { name: 'Doha', lat: 25.29, lon: 51.53, dx: -44, dy: 20 },
-  { name: 'Singapore', lat: 1.35, lon: 103.82, dx: 12, dy: 18 },
-  { name: 'Hong Kong', lat: 22.32, lon: 114.17, dx: 12, dy: -12 },
-  { name: 'Tokyo', lat: 35.68, lon: 139.69, dx: -48, dy: -12 },
-  { name: 'Sydney', lat: -33.87, lon: 151.21, dx: -58, dy: 20 },
-]
-const continents = [
-  'M60 120 L150 70 L260 55 L340 80 L360 130 L320 175 L270 190 L240 232 L205 218 L175 182 L120 176 L80 155 Z',
-  'M285 255 L340 245 L388 286 L376 362 L336 432 L311 446 L296 370 L275 300 Z',
-  'M452 108 L500 74 L556 80 L578 116 L546 150 L506 146 L482 168 L454 140 Z',
-  'M465 192 L546 176 L602 216 L591 302 L546 376 L505 386 L475 311 L454 241 Z',
-  'M560 82 L702 54 L852 70 L922 121 L881 176 L811 186 L791 242 L741 276 L706 221 L651 211 L611 166 L564 141 Z',
-  'M810 331 L896 316 L941 351 L916 401 L836 406 L800 371 Z',
-]
+  ['Zürich', 47.3769, 8.5417], ['Genf', 46.2044, 6.1432], ['London', 51.5074, -0.1278], ['Paris', 48.8566, 2.3522], ['Frankfurt', 50.1109, 8.6821], ['Wien', 48.2082, 16.3738], ['Madrid', 40.4168, -3.7038], ['Istanbul', 41.0082, 28.9784], ['New York', 40.7128, -74.006], ['Miami', 25.7617, -80.1918], ['Los Angeles', 34.0522, -118.2437], ['Toronto', 43.6532, -79.3832], ['São Paulo', -23.5505, -46.6333], ['Johannesburg', -26.2041, 28.0473], ['Dubai', 25.2048, 55.2708], ['Doha', 25.2854, 51.531], ['Singapore', 1.3521, 103.8198], ['Hong Kong', 22.3193, 114.1694], ['Tokyo', 35.6762, 139.6503], ['Sydney', -33.8688, 151.2093],
+].map(([name, lat, lon]) => ({ name, lat, lon }))
+const icons = { plane: '✈', auto: '🚗', boat: '⛵', heli: '🚁' }
 const T = {
-  de: { eyebrow: 'LXV GLOBAL NETWORK', title: 'Global verbunden. Von der Schweiz aus geführt.', body: 'Ziel eingeben, Route anzeigen: schwarzer Raum, weisse globale Reichweite und freie goldene Verbindungen.', from: 'Von', to: 'Nach', outbound: 'Datum Hin', back: 'Datum Rück', show: 'Route anzeigen', swap: 'Von und Nach tauschen', route: 'Ihre Route', nights: 'Nächte', distance: 'Distanz ca.', flight: 'Flugzeit ca.', hours: 'Std.', same: 'Bitte zwei verschiedene Ziele wählen.', dateError: 'Das Rückdatum muss nach dem Hindatum liegen.', chooseDate: 'Datum wählen', note: 'Konzeptdarstellung – keine Buchung, keine Live-Daten', gold: 'Gold · Verbindung', white: 'Weiss · Global', google: 'Google Maps · Chauffeur-Route öffnen', auto: 'Chauffeur / Auto', boat: 'Boot', heli: 'Hubschrauber', plane: 'Flugzeug', mode: 'Verkehrsmittel', name: 'Name', street: 'Strasse / Adresse', details: 'Details', zoom: 'Zoom', reset: 'Reset', aria: 'Schwarz-goldene Weltkarte in voller Website-Breite mit weissen Kontinenten und goldener Route' },
-  en: { eyebrow: 'LXV GLOBAL NETWORK', title: 'Globally connected. Led from Switzerland.', body: 'Enter a destination, show the route: black space, white global reach and free golden connections.', from: 'From', to: 'To', outbound: 'Outbound date', back: 'Return date', show: 'Show route', swap: 'Swap from and to', route: 'Your route', nights: 'nights', distance: 'Distance approx.', flight: 'Flight time approx.', hours: 'hrs', same: 'Please choose two different destinations.', dateError: 'The return date must be after the outbound date.', chooseDate: 'Choose date', note: 'Concept view – no booking, no live data', gold: 'Gold · Connection', white: 'White · Global', google: 'Open Google Maps chauffeur route', auto: 'Chauffeur / Car', boat: 'Boat', heli: 'Helicopter', plane: 'Aircraft', mode: 'Transport', name: 'Name', street: 'Street / Address', details: 'Details', zoom: 'Zoom', reset: 'Reset', aria: 'Black and gold full-width world map with white continents and a golden route' },
+  de: { eyebrow: 'LXV NAVIGATION · DETAILKARTE 3D', title: 'Echte Karte. Schwarz. Gold. Gelb Neon.', body: 'Strassen, Hausnummern, Namen und Orte in echter Detailkarte. Zoomen bis zur Adresse, in 3D neigen, Route A nach B anzeigen – Flug, Chauffeur/Auto, Boot oder Hubschrauber.', from: 'Von', to: 'Nach', ph: 'Adresse, Strasse + Hausnummer oder Stadt', outbound: 'Datum Hin', back: 'Datum Rück', show: 'Route anzeigen', searching: 'Adresse wird gesucht …', swap: 'Von und Nach tauschen', name: 'Name', street: 'Strasse / Adresse Ziel', details: 'Details', route: 'Ihre Route', nights: 'Nächte', distance: 'Distanz ca.', duration: 'Dauer ca.', hours: 'Std.', google: 'Google Maps · Chauffeur-Route öffnen', detail: 'Strassen-Detail Ziel', fit: 'Route einpassen', clickHint: 'Tipp: Auf die Karte klicken setzt das Ziel. Mausrad / Pinch zoomt bis Hausnummern, rechte Maustaste dreht und neigt in 3D.', loading: 'Detailkarte wird geladen …', notFound: 'Adresse nicht gefunden. Bitte Strasse, Hausnummer und Stadt genauer eingeben.', same: 'Bitte zwei verschiedene Ziele wählen.', dateError: 'Das Rückdatum muss nach dem Hindatum liegen.', chooseDate: 'Datum wählen', note: 'Echte Kartendaten © OpenStreetMap-Mitwirkende © CARTO · Konzept, keine Buchung', plane: 'Flugzeug', auto: 'Chauffeur / Auto', boat: 'Boot', heli: 'Hubschrauber', mode: 'Verkehrsmittel' },
+  en: { eyebrow: 'LXV NAVIGATION · 3D DETAIL MAP', title: 'Real map. Black. Gold. Yellow neon.', body: 'Streets, house numbers, names and places on a real detail map. Zoom to the address, tilt in 3D, show route A to B – aircraft, chauffeur/car, boat or helicopter.', from: 'From', to: 'To', ph: 'Address, street + house number or city', outbound: 'Outbound date', back: 'Return date', show: 'Show route', searching: 'Searching address …', swap: 'Swap from and to', name: 'Name', street: 'Destination street / address', details: 'Details', route: 'Your route', nights: 'nights', distance: 'Distance approx.', duration: 'Duration approx.', hours: 'hrs', google: 'Open Google Maps chauffeur route', detail: 'Street detail destination', fit: 'Fit route', clickHint: 'Tip: Click the map to set the destination. Mouse wheel / pinch zooms to house numbers, right mouse button rotates and tilts in 3D.', loading: 'Loading detail map …', notFound: 'Address not found. Please enter street, house number and city more precisely.', same: 'Please choose two different destinations.', dateError: 'The return date must be after the outbound date.', chooseDate: 'Choose date', note: 'Real map data © OpenStreetMap contributors © CARTO · Concept, no booking', plane: 'Aircraft', auto: 'Chauffeur / Car', boat: 'Boat', heli: 'Helicopter', mode: 'Transport' },
 }
-const xy = (p) => ({ x: ((p.lon + 180) / 360) * 1000, y: ((90 - p.lat) / 180) * 520 })
-const arc = (a, b) => { const A = xy(a); const B = xy(b); const lift = Math.min(150, 55 + Math.abs(B.x - A.x) / 7); return `M${A.x} ${A.y} Q${(A.x + B.x) / 2} ${Math.min(A.y, B.y) - lift} ${B.x} ${B.y}` }
-const km = (a, b) => { const r = (d) => (d * Math.PI) / 180; const dLat = r(b.lat - a.lat); const dLon = r(b.lon - a.lon); const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2; return Math.round(12742 * Math.asin(Math.sqrt(h))) }
-const field = 'w-full border border-white/25 bg-white/5 px-4 py-3 text-base text-white outline-none [color-scheme:dark] focus:border-[#d4af37]'
-const label = 'mb-2 block text-[10px] font-semibold uppercase tracking-[0.28em] text-[#e8c766]'
+const field = 'w-full border border-[#d4af37]/35 bg-white/[0.04] px-4 py-3 text-base text-white outline-none [color-scheme:dark] placeholder:text-white/35 focus:border-[#ffe600] focus:shadow-[0_0_18px_rgba(255,230,0,0.25)]'
+const label = 'mb-2 block text-[10px] font-bold uppercase tracking-[0.28em] text-[#ffe873]'
+const km = (a, b) => { const r = (d) => (d * Math.PI) / 180; const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2; return Math.round(12742 * Math.asin(Math.sqrt(h))) }
+const arcPoints = (a, b) => Array.from({ length: 121 }, (_, i) => { const u = i / 120; const lift = Math.min(18, Math.abs(b.lon - a.lon) / 5 + 2); return [a.lon + (b.lon - a.lon) * u, a.lat + (b.lat - a.lat) * u + Math.sin(Math.PI * u) * lift] })
 export default function GlobalTechnologyMap({ lang = 'de' }) {
   const t = T[lang] || T.de
-  const [fromName, setFromName] = useState('Zürich')
-  const [toName, setToName] = useState('Dubai')
+  const [fromText, setFromText] = useState('Zürich')
+  const [toText, setToText] = useState('Dubai')
   const [outbound, setOutbound] = useState('')
   const [back, setBack] = useState('')
-  const [route, setRoute] = useState({ fromName: 'Zürich', toName: 'Dubai', outbound: '', back: '', mode: 'plane', personName: '', street: '', details: '' })
-  const [error, setError] = useState(''); const [mode, setMode] = useState('plane'); const [zoom, setZoom] = useState(1); const [personName, setPersonName] = useState(''); const [street, setStreet] = useState(''); const [details, setDetails] = useState('')
-  const from = places.find((p) => p.name === route.fromName) || places[0]
-  const to = places.find((p) => p.name === route.toName) || places[14]
-  const distance = useMemo(() => km(from, to), [from, to])
-  const modeIcon = { auto: '🚗', boat: '⛵', heli: '🚁', plane: '✈' }[route.mode || 'plane']; const nights = route.outbound && route.back ? Math.round((new Date(route.back) - new Date(route.outbound)) / 86400000) : null
+  const [personName, setPersonName] = useState('')
+  const [street, setStreet] = useState('')
+  const [details, setDetails] = useState('')
+  const [mode, setMode] = useState('plane')
+  const [is3d, setIs3d] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [mapReady, setMapReady] = useState(false)
+  const [route, setRoute] = useState({ from: places[0], to: places[14], outbound: '', back: '', mode: 'plane', personName: '', street: '', details: '' })
+  const boxRef = useRef(null); const mapRef = useRef(null); const markersRef = useRef([]); const vehicleRef = useRef(null); const frameRef = useRef(null); const routeRef = useRef(route); routeRef.current = route
+  const distance = useMemo(() => km(route.from, route.to), [route])
+  const nights = route.outbound && route.back ? Math.round((new Date(route.back) - new Date(route.outbound)) / 86400000) : null
   const fmt = (value) => value ? new Date(`${value}T12:00:00`).toLocaleDateString(lang === 'de' ? 'de-CH' : 'en-GB', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }) : t.chooseDate
-  const submit = (event) => { event.preventDefault(); if (fromName === toName) { setError(t.same); return } if (outbound && back && back <= outbound) { setError(t.dateError); return } setError(''); setRoute({ fromName, toName, outbound, back, mode, personName, street, details }) }
-  const swap = () => { setFromName(toName); setToName(fromName) }
+  const pin = (text, sub) => { const el = document.createElement('div'); el.className = 'lxv-pin'; el.innerHTML = `<b>${text}</b><span>${sub}</span>`; return el }
+  const animate = (points, icon) => { cancelAnimationFrame(frameRef.current); if (!vehicleRef.current) return; vehicleRef.current.getElement().textContent = icon; const start = performance.now(); const step = (now) => { const u = ((now - start) / 9000) % 1; const point = points[Math.min(points.length - 1, Math.floor(u * points.length))]; vehicleRef.current?.setLngLat(point); frameRef.current = requestAnimationFrame(step) }; frameRef.current = requestAnimationFrame(step) }
+  const draw = async (current) => {
+    const map = mapRef.current; if (!map || !map.getSource('lxv-route')) return
+    let points = arcPoints(current.from, current.to)
+    if (current.mode === 'auto') { try { const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${current.from.lon},${current.from.lat};${current.to.lon},${current.to.lat}?overview=full&geometries=geojson`); const data = await res.json(); if (data.routes?.[0]?.geometry?.coordinates?.length > 1) points = data.routes[0].geometry.coordinates } catch {} }
+    map.getSource('lxv-route').setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: points } })
+    markersRef.current.forEach((m) => m.remove()); markersRef.current = []
+    const ml = window.maplibregl
+    markersRef.current.push(new ml.Marker({ element: pin('A', current.from.name), anchor: 'bottom' }).setLngLat([current.from.lon, current.from.lat]).addTo(map))
+    markersRef.current.push(new ml.Marker({ element: pin('B', current.to.name), anchor: 'bottom' }).setLngLat([current.to.lon, current.to.lat]).addTo(map))
+    if (!vehicleRef.current) { const el = document.createElement('div'); el.className = 'lxv-vehicle'; vehicleRef.current = new ml.Marker({ element: el }).setLngLat(points[0]).addTo(map) }
+    animate(points, icons[current.mode] || '✈')
+    const bounds = points.reduce((acc, p) => acc.extend(p), new ml.LngLatBounds(points[0], points[0]))
+    map.fitBounds(bounds, { padding: { top: 90, bottom: 90, left: 70, right: 70 }, pitch: is3d ? 52 : 0, bearing: -14, duration: 1600, maxZoom: current.mode === 'auto' ? 13 : 7 })
+  }
+  useEffect(() => { if (mapReady) draw(route) }, [route, mapReady])
+  useEffect(() => {
+    let cancelled = false
+    const load = async () => {
+      if (!document.querySelector('link[data-lxv-maplibre]')) { const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'; link.dataset.lxvMaplibre = '1'; document.head.appendChild(link) }
+      if (!window.maplibregl) await new Promise((resolve, reject) => { const script = document.createElement('script'); script.src = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js'; script.onload = resolve; script.onerror = reject; document.head.appendChild(script) })
+      if (cancelled || !boxRef.current || mapRef.current) return
+      const ml = window.maplibregl
+      const map = new ml.Map({ container: boxRef.current, style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json', center: [18, 38], zoom: 3.4, pitch: 52, bearing: -14, maxPitch: 72, attributionControl: { compact: true } })
+      mapRef.current = map
+      map.addControl(new ml.NavigationControl({ visualizePitch: true, showCompass: true }), 'top-right')
+      map.addControl(new ml.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, showUserHeading: true }), 'top-right')
+      map.addControl(new ml.FullscreenControl(), 'top-right')
+      map.addControl(new ml.ScaleControl({ unit: 'metric' }), 'bottom-left')
+      map.on('load', () => {
+        try {
+          for (const layer of map.getStyle().layers) {
+            const id = layer.id.toLowerCase(); const set = (prop, value) => { try { map.setPaintProperty(layer.id, prop, value) } catch {} }
+            if (layer.type === 'background') set('background-color', '#000000')
+            if (id.includes('water')) { set('fill-color', '#010409'); set('line-color', '#0b2a3a') }
+            if (id.includes('land') || id.includes('park') || id.includes('wood')) set('fill-color', '#050505')
+            if (id.includes('building')) { set('fill-color', '#171106'); set('fill-outline-color', '#d4af37') }
+            if (layer.type === 'line' && (id.includes('road') || id.includes('highway') || id.includes('bridge') || id.includes('tunnel') || id.includes('path'))) set('line-color', id.includes('motorway') || id.includes('trunk') ? '#ffe600' : id.includes('primary') ? '#f5c400' : '#9a7b24')
+            if (layer.type === 'line' && id.includes('boundary')) set('line-color', '#d4af37')
+            if (layer.type === 'symbol') { set('text-color', id.includes('housenumber') ? '#ffe600' : id.includes('road') ? '#ffe873' : id.includes('poi') ? '#f5d76e' : '#ffffff'); set('text-halo-color', '#000000'); set('text-halo-width', 1.4) }
+          }
+          const firstSymbol = map.getStyle().layers.find((l) => l.type === 'symbol')?.id
+          const building = map.getStyle().layers.find((l) => l.id.toLowerCase().includes('building') && l.source)
+          if (building && !map.getLayer('lxv-3d-buildings')) map.addLayer({ id: 'lxv-3d-buildings', type: 'fill-extrusion', source: building.source, 'source-layer': building['source-layer'] || 'building', minzoom: 14, paint: { 'fill-extrusion-color': '#1c1407', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], ['get', 'height'], 14], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], ['get', 'min_height'], 0], 'fill-extrusion-opacity': 0.94 } }, firstSymbol)
+        } catch {}
+        map.addSource('lxv-route', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } } })
+        map.addLayer({ id: 'lxv-route-glow', type: 'line', source: 'lxv-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffe600', 'line-width': 13, 'line-opacity': 0.28, 'line-blur': 7 } })
+        map.addLayer({ id: 'lxv-route-core', type: 'line', source: 'lxv-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffe600', 'line-width': 4.5, 'line-opacity': 0.98 } })
+        map.addLayer({ id: 'lxv-route-dash', type: 'line', source: 'lxv-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 1.6, 'line-dasharray': [1.2, 2.2], 'line-opacity': 0.95 } })
+        setMapReady(true)
+      })
+      map.on('click', (event) => { const point = { name: `${event.lngLat.lat.toFixed(5)}, ${event.lngLat.lng.toFixed(5)}`, lat: event.lngLat.lat, lon: event.lngLat.lng }; setToText(point.name); setRoute((r) => ({ ...r, to: point })) })
+    }
+    load().catch(() => setError(t.loading))
+    return () => { cancelled = true; cancelAnimationFrame(frameRef.current) }
+  }, [])
+  const geocode = async (query) => { const preset = places.find((p) => p.name.toLowerCase() === query.trim().toLowerCase()); if (preset) return preset; const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=${lang}&q=${encodeURIComponent(query)}`); const data = await res.json(); if (!data?.[0]) return null; return { name: query, lat: Number(data[0].lat), lon: Number(data[0].lon), display: data[0].display_name } }
+  const submit = async (event) => { event.preventDefault(); if (outbound && back && back <= outbound) { setError(t.dateError); return } setBusy(true); setError(''); try { const from = await geocode(fromText); const to = await geocode(street ? `${street}, ${toText}` : toText); if (!from || !to) { setError(t.notFound); return } if (Math.abs(from.lat - to.lat) < 0.0001 && Math.abs(from.lon - to.lon) < 0.0001) { setError(t.same); return } setRoute({ from, to: { ...to, name: toText }, outbound, back, mode, personName, street, details }) } catch { setError(t.notFound) } finally { setBusy(false) } }
+  const chooseMode = (value) => { setMode(value); setRoute((r) => ({ ...r, mode: value })) }
+  const toggle3d = () => { const next = !is3d; setIs3d(next); mapRef.current?.easeTo({ pitch: next ? 60 : 0, bearing: next ? -18 : 0, duration: 900 }) }
+  const detail = () => mapRef.current?.flyTo({ center: [route.to.lon, route.to.lat], zoom: 17.5, pitch: 62, bearing: -24, duration: 2200 })
   return (
-    <section className="relative left-1/2 w-[100vw] max-w-[100vw] -translate-x-1/2 overflow-hidden border-y border-[#d4af37]/35 bg-black text-white shadow-[0_0_90px_rgba(212,175,55,0.14)]">
+    <section className="relative left-1/2 w-[100vw] max-w-[100vw] -translate-x-1/2 overflow-hidden border-y border-[#ffe600]/40 bg-black text-white shadow-[0_0_110px_rgba(255,230,0,0.16)]">
+      <style>{`.lxv-pin{display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 0 10px rgba(255,230,0,.85))}.lxv-pin b{display:grid;place-items:center;width:34px;height:34px;border-radius:999px;background:#ffe600;color:#000;border:2px solid #fff;font-size:16px}.lxv-pin span{margin-top:3px;max-width:180px;padding:2px 7px;background:rgba(0,0,0,.82);border:1px solid rgba(255,230,0,.65);color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lxv-vehicle{font-size:34px;line-height:1;filter:drop-shadow(0 0 12px #ffe600)}.maplibregl-ctrl-group{background:#050505!important;border:1px solid rgba(255,230,0,.65)!important;box-shadow:0 0 18px rgba(255,230,0,.25)!important}.maplibregl-ctrl button{filter:invert(82%) sepia(80%) saturate(900%) hue-rotate(2deg)}.maplibregl-ctrl-attrib{background:rgba(0,0,0,.75)!important;color:#d8c98a!important}.maplibregl-ctrl-attrib a{color:#ffe873!important}`}</style>
       <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-end justify-between gap-5 px-6 py-7 md:px-10 xl:px-16">
-        <div className="max-w-3xl"><p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-[#d4af37]">{t.eyebrow}</p><h3 className="mt-3 text-3xl font-semibold leading-tight md:text-5xl">{t.title}</h3><p className="mt-3 text-sm leading-6 text-white/65 md:text-base">{t.body}</p></div>
-        <div className="space-y-2 text-[10px] uppercase tracking-[0.24em]"><p className="flex items-center gap-3 text-[#e8c766]"><span className="h-px w-9 bg-[#d4af37]" />{t.gold}</p><p className="flex items-center gap-3 text-white"><span className="h-2 w-2 rounded-full bg-white" />{t.white}</p><p className="pt-2 normal-case tracking-normal text-white/40">{t.note}</p></div>
+        <div className="max-w-3xl"><p className="text-[10px] font-bold uppercase tracking-[0.34em] text-[#ffe600]">{t.eyebrow}</p><h3 className="mt-3 text-3xl font-semibold leading-tight md:text-5xl">{t.title}</h3><p className="mt-3 text-sm leading-6 text-white/70 md:text-base">{t.body}</p></div>
+        <div className="border border-[#ffe600]/50 bg-[#ffe600]/10 px-5 py-4 shadow-[0_0_30px_rgba(255,230,0,0.18)]"><p className="text-2xl font-black tracking-[0.18em] text-[#ffe600]">LXV</p><p className="text-[10px] uppercase tracking-[0.3em] text-white/70">Black · Gold · Yellow Neon</p><p className="mt-2 text-xs text-white/45">{t.note}</p></div>
       </div>
-      <form onSubmit={submit} className="mx-auto grid w-full max-w-[1600px] gap-4 px-6 pb-7 md:grid-cols-[1fr_auto_1fr_1fr_1fr_auto] md:items-end md:px-10 xl:px-16">
-        <div><label htmlFor="lxv-map-from" className={label}>{t.from}</label><select id="lxv-map-from" value={fromName} onChange={(e) => setFromName(e.target.value)} className={field}>{places.map((p) => <option key={p.name} value={p.name} className="bg-black text-white">{p.name}</option>)}</select></div>
-        <button type="button" onClick={swap} aria-label={t.swap} title={t.swap} className="h-[50px] border border-[#d4af37]/50 px-4 text-xl text-[#e8c766] hover:bg-[#d4af37] hover:text-black">⇄</button>
-        <div><label htmlFor="lxv-map-to" className={label}>{t.to}</label><select id="lxv-map-to" value={toName} onChange={(e) => setToName(e.target.value)} className={field}>{places.map((p) => <option key={p.name} value={p.name} className="bg-black text-white">{p.name}</option>)}</select></div>
+      <form onSubmit={submit} className="mx-auto grid w-full max-w-[1600px] gap-4 px-6 pb-6 md:grid-cols-[1fr_auto_1fr_1fr_1fr_auto] md:items-end md:px-10 xl:px-16">
+        <div><label htmlFor="lxv-map-from" className={label}>{t.from}</label><input id="lxv-map-from" list="lxv-places" value={fromText} onChange={(e) => setFromText(e.target.value)} placeholder={t.ph} className={field} /></div>
+        <button type="button" aria-label={t.swap} title={t.swap} onClick={() => { setFromText(toText); setToText(fromText) }} className="h-[50px] border border-[#ffe600]/60 px-4 text-xl text-[#ffe600] hover:bg-[#ffe600] hover:text-black">⇄</button>
+        <div><label htmlFor="lxv-map-to" className={label}>{t.to}</label><input id="lxv-map-to" list="lxv-places" value={toText} onChange={(e) => setToText(e.target.value)} placeholder={t.ph} className={field} /></div>
+        <datalist id="lxv-places">{places.map((p) => <option key={p.name} value={p.name} />)}</datalist>
         <div><label htmlFor="lxv-map-outbound" className={label}>{t.outbound}</label><input id="lxv-map-outbound" type="date" value={outbound} onChange={(e) => setOutbound(e.target.value)} className={field} /></div>
         <div><label htmlFor="lxv-map-return" className={label}>{t.back}</label><input id="lxv-map-return" type="date" value={back} min={outbound || undefined} onChange={(e) => setBack(e.target.value)} className={field} /></div>
-        <button type="submit" className="h-[50px] bg-[#d4af37] px-7 text-sm font-bold uppercase tracking-[0.18em] text-black hover:bg-white">{t.show}</button>
-        <div className="grid gap-4 md:col-span-6 md:grid-cols-3"><div><label htmlFor="lxv-map-name" className={label}>{t.name}</label><input id="lxv-map-name" value={personName} onChange={(e) => setPersonName(e.target.value)} placeholder="Luis" className={field} /></div><div><label htmlFor="lxv-map-street" className={label}>{t.street}</label><input id="lxv-map-street" value={street} onChange={(e) => setStreet(e.target.value)} placeholder="Bahnhofstrasse 1" className={field} /></div><div><label htmlFor="lxv-map-details" className={label}>{t.details}</label><input id="lxv-map-details" value={details} onChange={(e) => setDetails(e.target.value)} placeholder="Terminal / Treffpunkt" className={field} /></div></div><div className="flex flex-wrap items-center gap-2 md:col-span-6">{[['plane','✈',t.plane],['auto','🚗',t.auto],['boat','⛵',t.boat],['heli','🚁',t.heli]].map(([value,icon,text]) => <button key={value} type="button" aria-pressed={mode === value} onClick={() => { setMode(value); setRoute((r) => ({ ...r, mode: value })) }} className={mode === value ? 'border border-[#d4af37] bg-[#d4af37] px-4 py-2 text-sm font-bold text-black' : 'border border-white/25 bg-white/5 px-4 py-2 text-sm text-white hover:border-[#d4af37]'}>{icon} {text}</button>)}<span className="ml-3 text-[10px] uppercase tracking-[0.28em] text-[#e8c766]">{t.zoom} {Math.round(zoom * 100)}%</span><button type="button" aria-label="Zoom +" onClick={() => setZoom((z) => Math.min(2.5, +(z + 0.25).toFixed(2)))} className="border border-[#d4af37]/60 px-4 py-2 text-white hover:bg-[#d4af37] hover:text-black">+</button><button type="button" aria-label="Zoom −" onClick={() => setZoom((z) => Math.max(1, +(z - 0.25).toFixed(2)))} className="border border-[#d4af37]/60 px-4 py-2 text-white hover:bg-[#d4af37] hover:text-black">−</button><button type="button" onClick={() => setZoom(1)} className="border border-white/25 px-4 py-2 text-sm text-white hover:border-[#d4af37]">{t.reset}</button></div>{error ? <p role="alert" className="text-sm text-[#f3d67b] md:col-span-6">{error}</p> : null}
+        <button type="submit" disabled={busy} className="h-[50px] bg-[#ffe600] px-7 text-sm font-black uppercase tracking-[0.16em] text-black shadow-[0_0_28px_rgba(255,230,0,0.45)] hover:bg-white disabled:opacity-60">{busy ? t.searching : t.show}</button>
+        <div className="grid gap-4 md:col-span-6 md:grid-cols-3"><div><label htmlFor="lxv-map-name" className={label}>{t.name}</label><input id="lxv-map-name" value={personName} onChange={(e) => setPersonName(e.target.value)} placeholder="Luis" className={field} /></div><div><label htmlFor="lxv-map-street" className={label}>{t.street}</label><input id="lxv-map-street" value={street} onChange={(e) => setStreet(e.target.value)} placeholder="Bahnhofstrasse 1" className={field} /></div><div><label htmlFor="lxv-map-details" className={label}>{t.details}</label><input id="lxv-map-details" value={details} onChange={(e) => setDetails(e.target.value)} placeholder="Terminal / Treffpunkt" className={field} /></div></div>
+        <div className="flex flex-wrap items-center gap-2 md:col-span-6">{[['plane', t.plane], ['auto', t.auto], ['boat', t.boat], ['heli', t.heli]].map(([value, text]) => <button key={value} type="button" aria-pressed={mode === value} onClick={() => chooseMode(value)} className={mode === value ? 'border border-[#ffe600] bg-[#ffe600] px-5 py-2.5 text-sm font-black text-black shadow-[0_0_24px_rgba(255,230,0,0.5)]' : 'border border-white/25 bg-white/5 px-5 py-2.5 text-sm text-white hover:border-[#ffe600]'}>{icons[value]} {text}</button>)}<button type="button" onClick={toggle3d} className="ml-2 border border-[#ffe600]/70 px-5 py-2.5 text-sm font-bold text-[#ffe600] hover:bg-[#ffe600] hover:text-black">{is3d ? '2D' : '3D'}</button><button type="button" onClick={detail} className="border border-white/30 px-5 py-2.5 text-sm text-white hover:border-[#ffe600]">⌖ {t.detail}</button><button type="button" onClick={() => draw(route)} className="border border-white/30 px-5 py-2.5 text-sm text-white hover:border-[#ffe600]">{t.fit}</button></div>
+        {error ? <p role="alert" className="text-sm text-[#ffe873] md:col-span-6">{error}</p> : null}
       </form>
-      <div className="border-y border-white/10 bg-white/[0.03]"><div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center gap-x-8 gap-y-2 px-6 py-4 md:px-10 xl:px-16"><p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#d4af37]">{t.route}</p><p className="text-xl font-semibold text-white md:text-2xl">{from.name} <span className="text-[#d4af37]">→</span> {to.name}</p><p className="text-sm text-white/70">{t.outbound}: <span className="text-white">{fmt(route.outbound)}</span></p><p className="text-sm text-white/70">{t.back}: <span className="text-white">{fmt(route.back)}</span></p>{nights !== null ? <p className="text-sm text-white/70">{nights} {t.nights}</p> : null}<p className="text-sm text-white/70">{t.distance} <span className="text-white">{distance.toLocaleString(lang === 'de' ? 'de-CH' : 'en-GB')} km</span></p><p className="text-sm text-white/70">{t.flight} <span className="text-white">{(distance / 800).toFixed(1)} {t.hours}</span></p><p className="text-sm text-white/70">{t.mode}: <span className="text-white">{modeIcon} {t[route.mode || 'plane']}</span></p>{route.personName ? <p className="text-sm text-white/70">{t.name}: <span className="text-white">{route.personName}</span></p> : null}{route.street ? <p className="text-sm text-white/70">{t.street}: <span className="text-white">{route.street}, {to.name}</span></p> : null}{route.details ? <p className="text-sm text-white/70">{t.details}: <span className="text-white">{route.details}</span></p> : null}<a href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(from.name)}&destination=${encodeURIComponent(route.street ? `${route.street}, ${to.name}` : to.name)}&travelmode=driving`} target="_blank" rel="noreferrer" className="border border-[#d4af37] bg-[#d4af37] px-5 py-2.5 text-sm font-bold text-black hover:bg-white">{t.google} ↗</a></div></div>
-      <svg viewBox="0 0 1000 520" role="img" aria-label={t.aria} className="block h-auto w-full bg-black">
-        <defs><pattern id="lxv-white-dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.1" fill="#ffffff" opacity="0.72" /></pattern><radialGradient id="lxv-gold-glow" cx="52%" cy="24%" r="60%"><stop offset="0%" stopColor="#d4af37" stopOpacity="0.22" /><stop offset="55%" stopColor="#d4af37" stopOpacity="0.05" /><stop offset="100%" stopColor="#000000" stopOpacity="0" /></radialGradient></defs><g transform={`translate(${500 - 500 * zoom} ${260 - 260 * zoom}) scale(${zoom})`}>
-        <rect width="1000" height="520" fill="#000000" /><rect width="1000" height="520" fill="url(#lxv-gold-glow)" />
-        {continents.map((d) => (<g key={d}><path d={d} fill="#ffffff" opacity="0.07" stroke="#ffffff" strokeOpacity="0.38" strokeWidth="1.2" /><path d={d} fill="url(#lxv-white-dots)" opacity="0.62" /></g>))}
-        {places.filter((p) => p.name !== from.name && p.name !== to.name).map((p) => <path key={p.name} d={arc(from, p)} fill="none" stroke="#d4af37" strokeWidth="0.8" strokeDasharray="3 8" opacity="0.22" />)}
-        <path d={arc(from, to)} fill="none" stroke="#d4af37" strokeWidth="4" strokeLinecap="round" opacity="0.28" />
-        <path d={arc(from, to)} fill="none" stroke="#f3d67b" strokeWidth="2.2" strokeDasharray="7 6" strokeLinecap="round" />
-        <circle r="5" fill="#ffffff" stroke="#d4af37" strokeWidth="2"><animateMotion dur="7s" repeatCount="indefinite" path={arc(from, to)} /></circle><text fontSize="28" fill="#f3d67b" textAnchor="middle" dominantBaseline="middle">{modeIcon}<animateMotion dur="7s" repeatCount="indefinite" rotate="auto" path={arc(from, to)} /></text>
-        {places.map((p) => { const point = xy(p); const active = p.name === from.name || p.name === to.name; return (<g key={p.name}><circle cx={point.x} cy={point.y} r={active ? 17 : 8} fill="none" stroke="#d4af37" strokeOpacity={active ? 0.75 : 0.3} /><circle cx={point.x} cy={point.y} r={active ? 6 : 3} fill="#d4af37" stroke="#ffffff" strokeWidth="1.3" /><text x={point.x + p.dx} y={point.y + p.dy} fill="#ffffff" fontSize={active ? 16 : 12} fontWeight={active ? '700' : '500'} opacity={active ? 1 : 0.72}>{p.name}</text></g>) })}
-      </g></svg>
+      <div className="border-y border-[#ffe600]/25 bg-white/[0.03]"><div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center gap-x-8 gap-y-2 px-6 py-4 md:px-10 xl:px-16"><p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#ffe600]">{t.route}</p><p className="text-xl font-semibold md:text-2xl">{route.from.name} <span className="text-[#ffe600]">→</span> {route.to.name}</p><p className="text-sm text-white/70">{t.outbound}: <span className="text-white">{fmt(route.outbound)}</span></p><p className="text-sm text-white/70">{t.back}: <span className="text-white">{fmt(route.back)}</span></p>{nights !== null ? <p className="text-sm text-white/70">{nights} {t.nights}</p> : null}<p className="text-sm text-white/70">{t.distance} <span className="text-white">{distance.toLocaleString(lang === 'de' ? 'de-CH' : 'en-GB')} km</span></p><p className="text-sm text-white/70">{t.mode}: <span className="text-white">{icons[route.mode]} {t[route.mode]}</span></p>{route.personName ? <p className="text-sm text-white/70">{t.name}: <span className="text-white">{route.personName}</span></p> : null}{route.street ? <p className="text-sm text-white/70">{t.street}: <span className="text-white">{route.street}, {route.to.name}</span></p> : null}{route.details ? <p className="text-sm text-white/70">{t.details}: <span className="text-white">{route.details}</span></p> : null}<a href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(route.from.name)}&destination=${encodeURIComponent(route.street ? `${route.street}, ${route.to.name}` : route.to.name)}&travelmode=driving`} target="_blank" rel="noreferrer" className="bg-[#ffe600] px-5 py-2.5 text-sm font-black text-black shadow-[0_0_24px_rgba(255,230,0,0.45)] hover:bg-white">{t.google} ↗</a></div></div>
+      <div className="relative">
+        <div ref={boxRef} aria-label={t.title} className="h-[78vh] min-h-[560px] w-full bg-black" />
+        {!mapReady ? <div className="pointer-events-none absolute inset-0 grid place-items-center bg-black/70 text-sm uppercase tracking-[0.3em] text-[#ffe600]">{t.loading}</div> : null}
+        <div className="pointer-events-none absolute left-5 top-5 border border-[#ffe600]/60 bg-black/75 px-4 py-3 backdrop-blur"><p className="text-lg font-black tracking-[0.22em] text-[#ffe600]">LXV</p><p className="text-[10px] uppercase tracking-[0.28em] text-white/75">Navigation · 3D · Detail</p></div>
+      </div>
+      <p className="mx-auto w-full max-w-[1600px] px-6 py-4 text-sm text-white/55 md:px-10 xl:px-16">{t.clickHint}</p>
     </section>
   )
 }
