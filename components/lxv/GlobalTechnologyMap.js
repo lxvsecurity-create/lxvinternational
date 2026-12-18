@@ -11,7 +11,7 @@ const T = {
 const field = 'w-full border border-[#d4af37]/35 bg-white/[0.04] px-4 py-3 text-base text-white outline-none [color-scheme:dark] placeholder:text-white/35 focus:border-[#ffe600] focus:shadow-[0_0_18px_rgba(255,230,0,0.25)]'
 const label = 'mb-2 block text-[10px] font-bold uppercase tracking-[0.28em] text-[#ffe873]'
 const km = (a, b) => { const r = (d) => (d * Math.PI) / 180; const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)) }
-const arcPoints = (a, b) => Array.from({ length: 121 }, (_, i) => { const u = i / 120; const lift = Math.min(18, Math.abs(b.lon - a.lon) / 5 + 2); return [a.lon + (b.lon - a.lon) * u, a.lat + (b.lat - a.lat) * u + Math.sin(Math.PI * u) * lift] })
+const arcPoints = (a, b) => Array.from({ length: 121 }, (_, i) => { const u = i / 120; const lift = Math.min(9, Math.abs(b.lon - a.lon) / 8 + 1); return [a.lon + (b.lon - a.lon) * u, a.lat + (b.lat - a.lat) * u + Math.sin(Math.PI * u) * lift] })
 export default function GlobalTechnologyMap({ lang = 'de' }) {
   const t = T[lang] || T.de
   const [fromText, setFromText] = useState('Zürich')
@@ -45,7 +45,7 @@ export default function GlobalTechnologyMap({ lang = 'de' }) {
     if (!vehicleRef.current) { const el = document.createElement('div'); el.className = 'lxv-vehicle'; vehicleRef.current = new ml.Marker({ element: el }).setLngLat(points[0]).addTo(map) }
     animate(points, icons[current.mode] || '✈')
     const bounds = points.reduce((acc, p) => acc.extend(p), new ml.LngLatBounds(points[0], points[0]))
-    map.fitBounds(bounds, { padding: { top: 90, bottom: 90, left: 70, right: 70 }, pitch: is3d ? 52 : 0, bearing: -14, duration: 1600, maxZoom: current.mode === 'auto' ? 13 : 7 })
+    map.fitBounds(bounds, { padding: 55, pitch: is3d ? 34 : 0, bearing: 0, duration: 1600, maxZoom: current.mode === 'auto' ? 14 : 8 })
   }
   useEffect(() => { if (mapReady) draw(route) }, [route, mapReady])
   useEffect(() => {
